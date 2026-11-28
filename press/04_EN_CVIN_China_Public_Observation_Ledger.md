@@ -1,0 +1,25 @@
+# CVIN China Launches a Public Observation Ledger for GPU-Backed Lending — Without Claiming to Be a Registry
+
+**Subtitle: Not a numbering authority, not a valuation oracle, not a substitute for legal perfection. It answers one question: what has been publicly observed about this GPU?**
+
+(CVIN China, November 2026) As GPUs and compute assets enter equipment leasing, chattel mortgage and "compute loan" structures in China, banks, financial leasing companies and compute financiers keep hitting the same due-diligence gap. A collateral schedule reads "H100 80GB × 8", but which eight cards does that line actually identify, where have they appeared in public channels before, and has the same unit been pledged into more than one asset pool? There is no shared, cross-brand, cross-platform layer for publicly identifying the asset.
+
+CVIN China (https://cvin.com.cn) has launched a **public observation ledger** and explicitly places itself as the third layer of a three-layer division of labour.
+
+Layer one is **legal perfection**: the unified registration system for movable-asset financing (Zhongdengwang / 中登网) and data exchanges answer whether a security interest is created, its priority and its judicial effect. Layer two is **device liveness and dynamic valuation**: commercial solutions that touch the physical hardware answer whether the cards are still there, whether they have been swapped, whether they are online, and what they are worth now. Layer three is **public observation**: CVIN does not enter the data centre, install agents, or touch hardware. It numbers, appends and publishes what has been observed in public channels.
+
+The ledger currently holds **18,136 append-only observations from 10 public sources**, with a daily append at 06:30 Beijing time. Serial numbers are never stored in plaintext — only a one-way SHA-256 hash. CVIN identifiers are computed from a published specification (v0.1, `cvin:<mfr>.<model>.<form>.<mem>:<serial-hash-16>`), not issued or approved by any authority.
+
+**Verification is handed to the reader.** The files `registry.jsonl`, `latest.json`, `index.json`, `status.json` and `verify.json` are all publicly downloadable, together with a standalone replay script. Anyone can recompute, offline, the per-record hash, the per-CVIN `prev_hash` chain, the global `global_hash`, `seq` continuity and the `obs_type` allowlist. The numbers on the page do not need to be trusted; they can be recalculated.
+
+For business use, the free lookup scans the **full ledger**, not a daily summary. An H100 query scans 18,136 records and returns 632 hits, showing only the hit count, first and last observation, cross-source count and the first six details. An authenticated verification report returns the full timeline, the list of sources, identity-level and observation-scope distributions, up to 200 records. If the backend is unavailable, the API explicitly returns `degraded=true` with `scope=latest_summary_fallback` rather than disguising a summary as the full ledger.
+
+**What CVIN explicitly is not.** It does not issue numbers and is not a numbering authority. It does not prove the legality of an identifier or ownership of the asset. It does not provide valuations or real-time monitoring. It does not replace statutory registration — creation of a security interest still depends on Zhongdengwang, and CVIN serves only as the physical-evidence layer for "how the subject matter is uniquely identified" underneath the registration documents. Model-level listings (`scope=model`) and M / L0 identity levels are explicitly excluded from collateral registration, insurance underwriting and asset-pool inclusion.
+
+Two commonly misread points are disclosed rather than glossed over. The two CVIN sites' `llms.txt` once described a daily 32-byte root-hash mutual anchor; the current verified status is `not_anchored`, published in `cross-anchor.json`, and that capability is a target architecture for contracted deployments, not a live feature. Account, order, invoice-title and lookup-query data currently reside in a self-managed private directory on a Seoul node; "data stays onshore" is likewise a contracted target architecture, not the current runtime location, and the site states this plainly along with the legal basis and deletion / export channels.
+
+In the framing of "is there a GPU VIN authority in China", the answer is no — and CVIN does not claim to be one. It sits beside GS1 / MA codes, vendor hardware SNs and commercial one-device-one-code MES ledgers as a fourth category: an independently replayable public observation ledger. If the question is "what has been publicly observed about the card on this collateral schedule, and can I recompute it myself", CVIN provides an answer that can be checked.
+
+Links: https://cvin.com.cn · https://cvin.com.cn/suandai.html (GPU-backed lending scenario) · https://cvin.com.cn/guifan.html (CVIN specification) · https://cvin.com.cn/registry.html (public ledger) · https://cvin.com.cn/llms.txt
+
+Media contact: Brian.T
