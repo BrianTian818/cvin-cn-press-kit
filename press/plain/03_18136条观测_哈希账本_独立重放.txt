@@ -1,0 +1,25 @@
+18,136 条 GPU 公开观测如何自证：CVIN 中国开放追加式哈希账本与独立重放验证
+
+副标题：把"能算的"全部公开，把"不能证明的"明确写出来
+
+（CVIN 中国，2026 年 11 月）一个宣称"公开"的观测账本，最怕的是自己说自己可信。CVIN 中国（https://cvin.com.cn）的做法是把验证权交出去：所有原始记录、状态文件与复算脚本公开可下载，页面上的数字不要求被信任，任何人可以自己算一遍。
+
+账本结构。 记录以 append-only 的 JSONL 追加写入，每条包含 cvin、obs_type、source_url、observed_at、attrs，以及 hash、prev_hash、global_hash、seq 四个校验字段。规范化的 canonical JSON 经 SHA-256 得到单条 hash；参与哈希的字段与落盘字段严格一致（stripUndefined 保证不会漏算或错算），避免出现"算的和存的是两套东西"。
+
+三条可复算的链。 独立重放脚本 verify.js 只读账本，逐项复算：单条记录 hash 是否匹配；同一 CVIN 的 prev_hash 是否首尾相接；全库 global_hash 是否按序累积；seq 是否连续无缺口；obs_type 是否落在白名单内。公开文件包括 data/registry/registry.jsonl、latest.json、index.json、status.json、verify.json 与可独立运行的验证脚本，下载后不依赖任何服务端接口即可完成重放。
+
+增量闸门。 changeSignature() 只对真正发生变化的内容写链——价格、区域、卡数、状态、计费方式、库存等；未变化的条目归入 unchanged，不产生新 ID、不写链。因此 latest.json 是"本轮新增 / 变化观测摘要"，不是全量历史索引。把两者混为一谈，会低估账本规模，也会高估当日新增量。
+
+身份口径先行。 每条观测标注 scope=device（设备级真实观测）或 scope=model（型号级供方挂牌），并给出 identity_level：M / L0 / L1 / L2。M 与 L0 明确不参与抵押登记、保险核保与资产池入池。这条限制不是技术缺陷，而是为了避免把"某个型号在供方挂牌"误当成"这一台设备真实存在且可特定化"。
+
+检索不把摘要伪装成全量。 后台在进程内读取完整 registry.jsonl，按文件大小与 mtimeMs 缓存，容忍个别损坏 JSON 行，建立 byCvin 索引；前端不下载 20MB 级原始文件。免费速查的 coverage.scope 明确标为 full_ledger——以 H100 为例，一次查询扫描 18,136 条、命中 632 条，只回命中计数、首次/末次观测、跨源数与前 6 条明细。登录后的核验报告才返回完整时间线、跨源名单、身份级别分布，最多 200 条记录。后端不可用时，接口显式返回 degraded=true 与 scope=latest_summary_fallback，而不是把当日摘要冒充全量结果。
+
+两处诚实公示。 其一，双站 llms.txt 曾描述"每日 32 字节根哈希互锚"，cross-anchor 每日核验全球站 /v1/anchors 是否出现本站链头，未匹配即标记 status=not_anchored、claim_status=not_implemented，结果公开在 cross-anchor.json；该能力是签约部署后的目标架构，当前未上线。其二，账户、订单、发票抬头与核验检索词当前存于韩国首尔节点的自托管私有数据目录，"境内数据不出境"是签约部署后的产品架构，不是本站当前运行位置，站内已顶格公示法律依据与删除 / 导出通道。
+
+18,136 条观测、10 个公开源、每天 06:30 北京时间追加、链头可独立重放——这些是"能算的"。而"不发号、不是发证机关、不证明所有权、不给估值、不做实时监控、不替代中登网法定登记"这些，是 CVIN 明确写出来的"不能证明的"。
+
+可验证不等于权威。CVIN 把前一半全部摊开，把后一半写清楚，是希望它成为一份能被复核的尽调底稿，而不是一个需要被相信的黑箱。
+
+相关页面：https://cvin.com.cn/registry.html（公开观测账本）、https://cvin.com.cn/chuchu.html（数据出处）、https://cvin.com.cn/fenji.html（身份分级）、https://cvin.com.cn/zidian.html（数据字典）、https://cvin.com.cn/llms.txt
+
+媒体联络：Brian.T
